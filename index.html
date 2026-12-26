@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentLens — Inspect before you connect</title><meta name="description" content="Trust inspector and browser agent for the open agentic web.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 85% -5%,#ffb02e22,transparent 60%),radial-gradient(800px 500px at 0% 20%,#2e7bff22,transparent 60%),#070a12;color:#eef2ff}
+a{color:#8ee6ff}header{padding:22px 6vw;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:900;letter-spacing:-1px}.logo span{color:#ffb02e}.pill{border:1px solid #33415e;border-radius:999px;padding:8px 14px;color:#b9c6e4}
+.hero{padding:48px 6vw 28px;display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center}
+h1{font-size:clamp(44px,7vw,88px);line-height:.95;margin:0 0 18px;letter-spacing:-3px}h1 em{color:#ffb02e;font-style:normal}
+.lead{font-size:20px;color:#b9c6e4;max-width:680px;line-height:1.55}
+.lens{aspect-ratio:1;outline:1px dashed #ffb02e55;outline-offset:14px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff8 0 8%,#8ee6ff66 18%,#17233f 52%,#0a0f1e 72%);border:18px solid #1b2742;box-shadow:0 30px 90px #0009,inset 0 0 80px #8ee6ff33;display:grid;place-items:center;text-align:center}
+.lens b{font-size:64px}.lens small{display:block;color:#b9c6e4}
+main{padding:20px 6vw 70px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:linear-gradient(160deg,#111a2e,#0b1120);border:1px solid #243453;border-radius:24px;padding:24px;box-shadow:0 18px 50px #0006}
+h2{margin:0 0 14px;font-size:28px}textarea,input{width:100%;background:#070d1a;color:#eef2ff;border:1px solid #33415e;border-radius:14px;padding:14px;font:14px ui-monospace,monospace}
+textarea{min-height:230px}button{background:#ffb02e;color:#161006;border:0;border-radius:999px;padding:13px 20px;font-weight:800;cursor:pointer}
+button.ghost{background:#18243f;color:#eef2ff;border:1px solid #33415e}.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.score{font-size:76px;font-weight:900;line-height:1}.verdict{font-weight:900;color:#ffb02e;letter-spacing:1px}
+.check{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #22314f}.ok{color:#63e6a4}.bad{color:#ff7b7b}
+small{color:#93a4c4}.chat{min-height:190px;display:flex;flex-direction:column;gap:10px}.msg{padding:12px 15px;border-radius:16px;background:#18243f;max-width:88%}.msg.me{align-self:flex-end;background:#ffb02e;color:#161006}
+.dir{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.dir .card{cursor:pointer}.dir .card:hover{border-color:#ffb02e}
+footer{padding:30px 6vw;color:#93a4c4;border-top:1px solid #22314f}
+@media(max-width:850px){.hero,.grid,.dir{grid-template-columns:1fr}.lens{max-width:330px;margin:auto}h1{letter-spacing:-2px}}
+</style></head><body>
+<header><div class="logo">Agent<span>Lens</span></div><div class="pill">Open Agentic Web · browser agent</div></header>
+<section class="hero"><div><h1>Inspect before<br>you <em>connect.</em></h1>
+<p class="lead">AgentLens reads an agent manifest, scores identity, endpoints, actions, permissions, auth and privacy, then explains the risk in plain words. No blind connections.</p>
+<div class="row"><button onclick="loadSample('city')">Try City Guide</button><button class="ghost" onclick="loadSample('shop')">Try risky Shop Scout</button></div></div>
+<div class="lens"><div><b id="heroScore">—</b><small>trust score / 100</small><strong id="heroVerdict">Paste a manifest</strong></div></div></section>
+<main>
+<div class="grid">
+<section class="card"><h2>1. Agent manifest</h2>
+<input id="url" placeholder="Manifest URL (https://…/agent-manifest.json)" aria-label="Manifest URL">
+<div class="row"><button class="ghost" onclick="fetchManifest()">Fetch URL</button><span id="fetchMsg"><small>Or paste JSON below. Works offline with samples.</small></span></div>
+<textarea id="manifest" aria-label="Agent manifest JSON"></textarea>
+<div class="row"><button onclick="runInspect()">Inspect agent</button><button class="ghost" onclick="exportReport()">Export report</button></div></section>
+<section class="card"><h2>2. Trust report</h2><div class="score" id="score">—</div><div class="verdict" id="verdict">WAITING</div>
+<p id="summary">Load a sample or paste a manifest.</p><div id="checks"></div></section>
+<section class="card"><h2>3. Ask the browser agent</h2><div class="chat" id="chat"><div class="msg">I explain the inspected agent. Ask: Is it safe? What can it do? Should I connect?</div></div>
+<div class="row"><input id="q" placeholder="Ask about this agent" style="flex:1" onkeydown="if(event.key==='Enter')ask()"><button onclick="ask()">Ask</button></div></section>
+<section class="card"><h2>Why it matters</h2><p class="lead" style="font-size:17px">Agent discovery is easy. Safe discovery is hard. AgentLens turns hidden manifest risk into a score, evidence list and connect decision before credentials or money move.</p>
+<p><strong>For:</strong> users, developers, agent directories and marketplaces.</p><p><strong>Privacy:</strong> inspection runs in your browser. Pasted manifests are not uploaded.</p></section>
+</div>
+<h2 style="margin:42px 0 16px">Agent directory</h2><div class="dir" id="dir"></div>
+</main><footer>AgentLens · MIT · Built for Cognizant Open Agentic Web · Simulated sample agents are labelled in their manifests.</footer>
+<script src="core.js"></script><script>
+let current=null,report=null;
+const $=id=>document.getElementById(id);const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function loadSample(k){current=AgentLens.SAMPLES[k];$('manifest').value=JSON.stringify(current,null,2);runInspect()}
+function runInspect(){try{current=JSON.parse($('manifest').value)}catch(e){$('summary').textContent='Invalid JSON: '+e.message;return}
+report=AgentLens.inspect(current);$('score').textContent=report.score;$('heroScore').textContent=report.score;
+$('verdict').textContent=report.verdict;$('heroVerdict').textContent=report.verdict;
+$('summary').textContent=report.name+': '+(report.risks[0]||'No major gaps found.');
+$('checks').innerHTML=report.checks.map(c=>`<div class="check"><span><span class="${c.pass?'ok':'bad'}">${c.pass?'✓':'✕'}</span> ${esc(c.label)}<br><small>${esc(c.detail)}</small></span><b>${c.points}/${c.max}</b></div>`).join('')}
+async function fetchManifest(){const u=$('url').value.trim();if(!u.startsWith('https://')){$('fetchMsg').textContent='Use an https URL.';return}
+try{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);$('manifest').value=JSON.stringify(await r.json(),null,2);runInspect()}
+catch(e){$('fetchMsg').textContent='Fetch blocked ('+e.message+'). Paste the JSON instead.'}}
+function ask(){const q=$('q').value.trim();if(!q)return;if(!report)loadSample('city');
+$('chat').insertAdjacentHTML('beforeend',`<div class="msg me"></div><div class="msg"></div>`);
+const m=$('chat').children;$('chat').children[m.length-2].textContent=q;$('chat').children[m.length-1].textContent=AgentLens.answer(q,report,current);$('q').value=''}
+function exportReport(){if(!report)runInspect();const blob=new Blob([JSON.stringify({agent:current,report},null,2)],{type:'application/json'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='agentlens-report.json';a.click()}
+$('dir').innerHTML=Object.entries(AgentLens.SAMPLES).map(([k,v])=>{const r=AgentLens.inspect(v);
+return `<article class="card" onclick="loadSample('${k}')"><h2>${esc(v.name)}</h2><p>${esc(v.description)}</p><div class="score" style="font-size:44px">${r.score}</div><div class="verdict">${r.verdict}</div></article>`}).join('');
+const params=new URLSearchParams(location.search);loadSample(AgentLens.SAMPLES[params.get('sample')]?params.get('sample'):'city');if(params.get('q')){$('q').value=params.get('q');ask()}
+</script></body></html>
